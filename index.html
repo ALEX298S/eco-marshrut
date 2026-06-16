@@ -3,413 +3,241 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>ЭКО-маршрут 2027 · Паспорт + Режим организатора</title>
+    <title>ЭКО-маршрут 2027 · Паспорт + Организатор</title>
+    <!-- Подключаем библиотеку SheetJS для создания XLSX -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            background: #eaf7e6;
-            font-family: 'Segoe UI', 'Nunito', Roboto, system-ui, sans-serif;
-            padding: 30px 20px;
-            color: #1e3a2f;
-        }
-
-        .container {
-            max-width: 1300px;
-            margin: 0 auto;
-        }
-
-        /* header */
-        .header {
-            text-align: center;
-            margin-bottom: 30px;
-        }
-
-        .header h1 {
-            font-size: 2.4rem;
-            background: linear-gradient(135deg, #2b7a4b, #0f5c3a);
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-        }
-
-        /* панель управления */
-        .controls {
-            background: white;
-            border-radius: 36px;
-            padding: 20px 28px;
-            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.05);
-            margin-bottom: 30px;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 20px;
-            justify-content: space-between;
-            align-items: flex-end;
-        }
-
-        .control-group {
-            flex: 1;
-            min-width: 160px;
-        }
-
-        .control-group label {
-            display: block;
-            font-weight: 600;
-            margin-bottom: 8px;
-            color: #146b3a;
-        }
-
-        select, input {
-            width: 100%;
-            padding: 12px 15px;
-            border-radius: 48px;
-            border: 1px solid #c0e0c0;
-            background: #fefef7;
-            font-size: 1rem;
-        }
-
-        button {
-            background: #2b7a4b;
-            border: none;
-            color: white;
-            padding: 12px 28px;
-            border-radius: 48px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-        button:hover { background: #1a5e3a; transform: scale(0.97); }
-
-        .org-panel-btn {
-            background: #f4a261;
-            color: #2d3e2b;
-        }
-        .org-panel-btn:hover { background: #e76f51; }
-
-        /* паспорт */
-        .passport {
-            background: white;
-            border-radius: 48px;
-            box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.2);
-            overflow: hidden;
-            margin-bottom: 30px;
-        }
-
-        .hero-area {
-            background: #1f543d;
-            padding: 18px 28px;
-            color: white;
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 15px;
-        }
-        .hero-avatar {
-            background: #f9d56e;
-            width: 80px;
-            height: 80px;
-            border-radius: 100px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 3rem;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
-        }
-        .month-title {
-            padding: 18px 28px 0 28px;
-            font-size: 1.8rem;
-            font-weight: 800;
-            color: #146b3a;
-            display: flex;
-            justify-content: space-between;
-        }
-        .tasks-grid {
-            padding: 24px 28px;
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-            gap: 28px;
-        }
-        .task-card {
-            background: #fbfdf7;
-            border-radius: 32px;
-            padding: 20px;
-            border: 1px solid #daecd0;
-        }
-        .task-type {
-            font-size: 0.75rem;
-            font-weight: 700;
-            color: #2b7a4b;
-            background: #e0f3df;
-            display: inline-block;
-            padding: 4px 12px;
-            border-radius: 40px;
-            margin-bottom: 12px;
-        }
-        .task-title { font-size: 1.3rem; font-weight: 700; margin-bottom: 8px; }
-        .task-desc { font-size: 0.9rem; margin-bottom: 12px; color: #2a4b3a; }
-        .task-photo-hint { background: #eef4ea; padding: 8px 12px; border-radius: 20px; font-size: 0.85rem; margin: 8px 0; }
-        .score-input {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
-            margin-top: 10px;
-        }
-        .score-input input { width: 80px; text-align: center; }
-        .org-score { background: #f9f3e0; padding: 5px 12px; border-radius: 30px; }
-        .photo-report-section { background: #f6fcf2; margin: 0 28px 24px; padding: 20px; border-radius: 32px; }
-        .footer-passport {
-            padding: 20px 28px 28px;
-            background: #fef7e0;
-            display: flex;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 15px;
-        }
-        .total-score { background: #1f543d; padding: 8px 20px; border-radius: 60px; color: white; font-weight: bold; }
-
-        /* панель организатора (скрыта по умолчанию) */
-        .organizer-panel {
-            background: #fff3e0;
-            border-radius: 40px;
-            padding: 25px;
-            margin-bottom: 30px;
-            display: none;
-            border: 2px solid #f4a261;
-        }
-        .organizer-panel h3 { margin-bottom: 15px; color: #b85c00; }
-        .org-controls { display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 25px; align-items: center; }
-        .edit-task-area { background: white; border-radius: 28px; padding: 20px; margin-top: 15px; }
-        .task-edit { border-bottom: 1px solid #e0d6b0; padding: 15px 0; display: flex; flex-wrap: wrap; gap: 12px; }
-        .task-edit input, .task-edit textarea { flex: 1; min-width: 180px; border-radius: 30px; padding: 8px 15px; border: 1px solid #ddd; }
-        .lock-control { background: #d9e6cf; padding: 15px; border-radius: 32px; margin-top: 20px; }
-
-        @media (max-width: 700px) {
-            .tasks-grid { grid-template-columns: 1fr; padding: 20px; }
-            .hero-area { flex-direction: column; text-align: center; }
-        }
-        .access-denied {
-            background: #fbe9e7;
-            padding: 30px;
-            text-align: center;
-            border-radius: 48px;
-            color: #b33;
-            margin: 20px;
-        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { background:#eaf7e6; font-family:'Segoe UI',Roboto,system-ui,sans-serif; padding:20px; color:#1e3a2f; }
+        .container { max-width:1300px; margin:0 auto; }
+        .header { text-align:center; margin-bottom:25px; }
+        .header h1 { font-size:2.2rem; background:linear-gradient(135deg,#2b7a4b,#0f5c3a); -webkit-background-clip:text; background-clip:text; color:transparent; }
+        .controls { background:white; border-radius:36px; padding:18px 24px; box-shadow:0 8px 20px rgba(0,0,0,0.05); margin-bottom:25px; display:flex; flex-wrap:wrap; gap:15px; justify-content:space-between; align-items:flex-end; }
+        .control-group { flex:1; min-width:150px; }
+        .control-group label { display:block; font-weight:600; margin-bottom:6px; color:#146b3a; font-size:0.9rem; }
+        select, input { width:100%; padding:10px 15px; border-radius:48px; border:1px solid #c0e0c0; background:#fefef7; font-size:0.95rem; }
+        button { background:#2b7a4b; border:none; color:white; padding:10px 24px; border-radius:48px; font-weight:600; cursor:pointer; transition:0.2s; }
+        button:hover { background:#1a5e3a; transform:scale(0.97); }
+        .org-btn { background:#f4a261; color:#2d3e2b; }
+        .org-btn:hover { background:#e76f51; }
+        .passport { background:white; border-radius:40px; box-shadow:0 15px 30px rgba(0,0,0,0.1); overflow:hidden; margin-bottom:25px; }
+        .hero-area { background:#1f543d; padding:16px 24px; color:white; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; }
+        .hero-avatar { background:#f9d56e; width:70px; height:70px; border-radius:100px; display:flex; align-items:center; justify-content:center; font-size:2.8rem; box-shadow:0 4px 10px rgba(0,0,0,0.2); }
+        .month-title { padding:16px 24px 0 24px; font-size:1.6rem; font-weight:800; color:#146b3a; display:flex; justify-content:space-between; flex-wrap:wrap; }
+        .tasks-grid { padding:20px 24px; display:grid; grid-template-columns:repeat(auto-fit, minmax(320px,1fr)); gap:20px; }
+        .task-card { background:#fbfdf7; border-radius:28px; padding:18px; border:1px solid #daecd0; }
+        .task-type { font-size:0.7rem; font-weight:700; color:#2b7a4b; background:#e0f3df; display:inline-block; padding:3px 12px; border-radius:40px; margin-bottom:10px; }
+        .task-title { font-size:1.2rem; font-weight:700; margin-bottom:6px; }
+        .task-desc { font-size:0.9rem; margin-bottom:10px; color:#2a4b3a; }
+        .task-photo-hint { background:#eef4ea; padding:6px 12px; border-radius:20px; font-size:0.85rem; margin:6px 0; }
+        .score-input { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:10px; }
+        .score-input input { width:70px; text-align:center; }
+        .org-score { background:#f9f3e0; padding:4px 12px; border-radius:30px; font-size:0.85rem; }
+        .task-link-input { margin-top:8px; }
+        .task-link-input input { width:100%; padding:8px 12px; border-radius:30px; border:1px solid #c0e0c0; font-size:0.9rem; }
+        .photo-report-section { background:#f6fcf2; margin:0 24px 20px; padding:18px; border-radius:28px; border:1px solid #cbe5c0; }
+        .photo-report-section textarea { width:100%; padding:10px 15px; border-radius:30px; border:1px solid #c8e0bb; margin-top:6px; font-size:0.9rem; }
+        .footer-passport { padding:16px 24px 20px; background:#fef7e0; display:flex; justify-content:space-between; flex-wrap:wrap; align-items:center; gap:15px; }
+        .total-score { background:#1f543d; padding:6px 18px; border-radius:60px; color:white; font-weight:bold; }
+        .access-denied { background:#fbe9e7; padding:30px; text-align:center; border-radius:40px; color:#b33; }
+        .organizer-panel { background:#fff3e0; border-radius:40px; padding:25px; margin-bottom:25px; border:2px solid #f4a261; display:none; }
+        .organizer-panel h3 { margin-bottom:15px; color:#b85c00; }
+        .org-tabs { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:20px; }
+        .org-tabs button { background:#d9d0b0; color:#2d3e2b; }
+        .org-tabs button.active { background:#2b7a4b; color:white; }
+        .org-tab-content { background:white; border-radius:30px; padding:20px; }
+        .task-edit-item { border-bottom:1px solid #e0d6b0; padding:15px 0; display:flex; flex-wrap:wrap; gap:10px; }
+        .task-edit-item input, .task-edit-item textarea { flex:1; min-width:150px; border-radius:30px; padding:8px 15px; border:1px solid #ddd; }
+        .report-table { width:100%; border-collapse:collapse; margin-top:15px; font-size:0.9rem; }
+        .report-table th, .report-table td { border:1px solid #c0d6b0; padding:8px 12px; text-align:left; vertical-align:top; }
+        .report-table th { background:#d9e6cf; }
+        .report-table .score-cell input { width:60px; }
+        .btn-small { padding:4px 12px; font-size:0.8rem; }
+        @media (max-width:700px) { .tasks-grid { grid-template-columns:1fr; padding:16px; } .hero-area { flex-direction:column; text-align:center; } }
+        .task-link-cell { max-width:120px; word-break:break-all; }
+        .download-btn { margin-bottom:15px; }
     </style>
 </head>
 <body>
 <div class="container">
-    <div class="header">
-        <h1>🌿 ЭКО-маршрут 2026–2027</h1>
-        <p>Интерактивный паспорт · Доступ к заданиям выдает организатор</p>
-    </div>
-
+    <div class="header"><h1>🌿 ЭКО-маршрут 2026–2027</h1><p>Интерактивный паспорт · Доступ выдаёт организатор</p></div>
     <div class="controls">
-        <div class="control-group">
-            <label>📅 Месяц</label>
-            <select id="monthSelect"></select>
-        </div>
-        <div class="control-group">
-            <label>👥 Возрастная группа</label>
-            <select id="groupSelect">
-                <option value="1-4">1–4 классы (младшая)</option>
-                <option value="5-6">5–6 классы (средняя)</option>
-                <option value="7-8">7–8 классы (наставники)</option>
-            </select>
-        </div>
-        <div class="control-group">
-            <label>🏷️ Команда / ОУ</label>
-            <input type="text" id="teamName" placeholder="Например: «Зелёные лучики»">
-        </div>
-        <button id="orgModeBtn" class="org-panel-btn">👩‍💼 Вход организатора</button>
+        <div class="control-group"><label>📅 Месяц</label><select id="monthSelect"></select></div>
+        <div class="control-group"><label>👥 Возрастная группа</label><select id="groupSelect"><option value="1-4">1–4 классы (младшая)</option><option value="5-6">5–6 классы (средняя)</option><option value="7-8">7–8 классы (наставники)</option></select></div>
+        <div class="control-group"><label>🏷️ ОУ / Класс / Команда</label><input type="text" id="teamName" placeholder="Напр.: ГБОУ №226, 4А, «Зелёные»"></div>
+        <button id="orgModeBtn" class="org-btn">👩‍💼 Вход организатора</button>
     </div>
 
-    <!-- Панель организатора (скрыта) -->
     <div id="organizerPanel" class="organizer-panel">
-        <h3>🔧 Режим организатора (только для редактирования)</h3>
-        <div class="org-controls">
-            <input type="password" id="orgPassword" placeholder="Пароль организатора" value="admin2027">
-            <button id="unlockOrgBtn">Разблокировать редактирование</button>
+        <h3>🔧 Панель организатора</h3>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:15px;">
+            <input type="password" id="orgPassword" placeholder="Пароль" value="admin2027" style="flex:1; min-width:150px;">
+            <button id="unlockOrgBtn">Разблокировать</button>
             <button id="closeOrgPanelBtn">Закрыть панель</button>
         </div>
         <div id="orgEditContent" style="display:none;">
-            <p>✅ Вы вошли. Теперь можно менять задания для выбранного месяца/группы.</p>
-            <div class="lock-control">
-                <strong>🔐 Управление доступом для участников:</strong><br>
-                <label><input type="checkbox" id="forceAccessCheckbox"> Открыть задания для этого месяца всем (без кода)</label><br>
-                <button id="resetAccessBtn">Сбросить доступ (закрыть месяц)</button>
-                <p style="font-size:13px; margin-top:8px;">* Участники смогут видеть задания месяца только после того, как вы поставите галочку "Открыть" и нажмете "Сохранить доступ". Либо они введут код доступа "эко2027".</p>
+            <div class="org-tabs">
+                <button class="org-tab-btn active" data-tab="access">🔓 Доступ</button>
+                <button class="org-tab-btn" data-tab="edit">✏️ Редактировать задания</button>
+                <button class="org-tab-btn" data-tab="reports">📊 Отчёты команд</button>
             </div>
-            <div id="tasksEditor"></div>
-            <button id="saveTasksChanges" style="margin-top:20px;">💾 Сохранить изменения заданий</button>
+            <div id="orgTabAccess" class="org-tab-content"><h4>Управление доступом</h4><div id="accessControl"></div><p style="margin-top:15px;font-size:0.9rem;">Код доступа: <strong>эко2027</strong></p><button id="resetAllAccessBtn" class="btn-small" style="background:#b85c00;">Закрыть все месяцы</button></div>
+            <div id="orgTabEdit" class="org-tab-content" style="display:none;"><h4>Редактирование заданий</h4><div id="tasksEditor"></div><button id="saveTasksChanges" style="margin-top:15px;">💾 Сохранить</button></div>
+            <div id="orgTabReports" class="org-tab-content" style="display:none;"><h4>Отчёты команд</h4><div id="reportsViewer"></div></div>
         </div>
     </div>
 
-    <div id="passportContainer" class="passport">
-        <!-- динамически паспорт -->
-    </div>
-    <div class="copy-info" style="text-align:center; background:#e2eedb; border-radius:30px; padding:12px;">
-        📸 Каждый месяц делайте фотоотчёт и выкладывайте пост ВК с хештегом #ЭкоМарафон2027_Команда. Ссылку вставьте в паспорт.<br>
-        🗓️ Задания становятся активными только после разрешения организатора (через код "эко2027" или галочку в панели организатора).
+    <div id="passportContainer" class="passport"></div>
+
+    <div style="text-align:center; background:#e2eedb; border-radius:30px; padding:12px; font-size:0.95rem;">
+        📸 Каждый месяц делайте фотоотчёт и выкладывайте пост ВК с хештегом <strong>#ЭКОМарафон2027_Команда</strong>. Ссылку вставьте в паспорт.<br>
+        🗓️ Задания открываются в начале каждого месяца организатором.
     </div>
 </div>
 
 <script>
+(function() {
     // ---------- ГЕРОИ ----------
     const heroes = {
         "1-4": { name: "Капитошка Волковский", emoji: "💧", desc: "Капля воды с реки Волковка, любит природу и эко-игры" },
         "5-6": { name: "Грантик Невыч", emoji: "🪨", desc: "Гном-каменщик, хранитель гранита и чистоты" },
-        "7-8": { name: "Дуня Стильная", emoji: "♻️", desc: "Девушка-минималист. Белый комбинезон, волосы из старых футболок, стеклянная банка для отходов, эко-торт (термос, столовый блок, тканевый мешочек)" }
+        "7-8": { name: "Дуня Стильная", emoji: "♻️", desc: "Девушка-минималист. Белый комбинезон без карманов, волосы резинкой из старых футболок. Всегда с эко-тортом (термос, столовый блок, тканевый мешочек)" }
     };
 
-    // БАЗОВАЯ СТРУКТУРА ЗАДАНИЙ (будет модифицироваться через localStorage)
-    let defaultTasksDB = {};
-
-    // Функция для генерации дефолтных заданий (инициализация)
+    // ---------- БАЗА ДАННЫХ ЗАДАНИЙ (по умолчанию) ----------
     function buildDefaultDB() {
         let db = {};
         const months = ["октябрь","ноябрь","декабрь","январь","февраль","март","апрель"];
-        // ОКТЯБРЬ
-        db["октябрь"] = {
-            "1-4": { tasks: [
+        const octTasks = {
+            "1-4": [
                 { title:"Кто живёт рядом со школой?", desc:"Найди 3 разных животных (не птиц). Сфотографируй каждого, напиши где живёт и что ест.", photoHint:"3 фото животных (или рисунков)", max:10 },
                 { title:"Сбор макулатуры (5 кг)", desc:"Принеси 5 кг старых газет/картона. Взвесьте.", photoHint:"Фото весов с макулатурой", max:10 },
                 { title:"Экозарядка «Звери Купчино»", desc:"3 упражнения (белка, цапля, ёжик), видео 30 сек.", photoHint:"Видео или 3 кадра", max:5 },
                 { title:"Плакат «Не забирай ёжика домой»", desc:"Нарисуй плакат, сфотографируй.", photoHint:"Фото плаката", max:5 }
-            ] },
-            "5-6": { tasks: [
+            ],
+            "5-6": [
                 { title:"Экопаспорт реки Волковки", desc:"Опиши цвет воды, мусор, растения. 5–7 предложений.", photoHint:"Текст + фото", max:10 },
                 { title:"Сбор батареек (20 шт)", desc:"Собери 20 батареек, сфотографируй.", photoHint:"Фото батареек", max:10 },
                 { title:"Обитатели парка Интернационалистов", desc:"Список 5 диких видов с пользой.", photoHint:"Текстовый список", max:5 },
                 { title:"Флешмоб «Чистый класс»", desc:"Фото класса до и после перемены.", photoHint:"2 фото", max:5 }
-            ] },
-            "7-8": { tasks: [
+            ],
+            "7-8": [
                 { title:"Карта экопроблем Фрунзенского района", desc:"Отметь на карте 5 проблем и решения.", photoHint:"Скриншот карты", max:10 },
                 { title:"Акция «Крышечки для парка» (2 кг)", desc:"Организуй сбор, сфотографируй.", photoHint:"3 фото (объявление, контейнер, весы)", max:10 },
                 { title:"Интервью с эко-волонтёром", desc:"5 вопросов, скриншот переписки.", photoHint:"Скриншот", max:5 },
                 { title:"Субботник во дворе школы", desc:"Собери 3 мешка мусора.", photoHint:"Фото мешков", max:5 }
-            ] }
+            ]
         };
-        // Копируем для остальных месяцев (упростим, потом переопределим)
-        for(let m of months.slice(1)) {
-            db[m] = JSON.parse(JSON.stringify(db["октябрь"]));
-        }
-        // НОЯБРЬ (индивидуальные)
-        db["ноябрь"]["1-4"].tasks = [
+        months.forEach(m => { db[m] = JSON.parse(JSON.stringify(octTasks)); });
+        // Ноябрь
+        db["ноябрь"]["1-4"] = [
             { title:"«Чьи запасы?»", desc:"Видеорассказ о белке, мыши, пчеле (подготовка к зиме).", photoHint:"Видео 1 мин", max:10 },
             { title:"Эко-кухня без пластика", desc:"Печенье на многоразовой посуде.", photoHint:"3 фото", max:10 },
             { title:"Кормушка из тетрапака", desc:"Повесить у школы.", photoHint:"Фото на дереве", max:5 },
             { title:"Угощение для белки", desc:"Семечки/орехи в кормушке.", photoHint:"Фото", max:5 }
         ];
-        db["ноябрь"]["5-6"].tasks = [
+        db["ноябрь"]["5-6"] = [
             { title:"Урок для младших о батарейках", desc:"5-минутное занятие + отзыв учителя.", photoHint:"Фото и отзыв", max:10 },
             { title:"Поделка из вторсырья", desc:"Фигурка животного района.", photoHint:"2 фото", max:10 },
             { title:"Челлендж «Нет пластиковому пакету»", desc:"Многоразовая сумка, подсчёт пакетов.", photoHint:"Фото сумки", max:5 },
             { title:"Викторина для друзей", desc:"3 вопроса о зимующих животных СПб.", photoHint:"Текст вопросов", max:5 }
         ];
-        db["ноябрь"]["7-8"].tasks = [
+        db["ноябрь"]["7-8"] = [
             { title:"Сбор макулатуры (10 кг) среди 5-6 классов", desc:"Организовать сбор, взвесить.", photoHint:"Фото весов", max:10 },
             { title:"Зимующие насекомые в школе", desc:"Найти 2 вида, сфотографировать.", photoHint:"2 фото", max:10 },
             { title:"Видео «Экологические точки района»", desc:"40 сек о пункте приёма.", photoHint:"Видео", max:5 },
             { title:"Помощь младшим с макулатурой", desc:"Общее фото.", photoHint:"Фото", max:5 }
         ];
-        // ДЕКАБРЬ
-        db["декабрь"]["1-4"].tasks = [
+        // Декабрь
+        db["декабрь"]["1-4"] = [
             { title:"Игрушка на ёлку из природных материалов", desc:"Без пластика.", photoHint:"2 фото", max:10 },
             { title:"Кормушка из тетрапака", desc:"Повесить кормушку.", photoHint:"Фото", max:10 },
             { title:"Снежный эко-рисунок", desc:"На снегу ёлка/батарейка.", photoHint:"Фото", max:5 },
             { title:"Сбор крышек 0,5 кг", desc:"Фото на весах.", photoHint:"Фото", max:5 }
         ];
-        db["декабрь"]["5-6"].tasks = [
+        db["декабрь"]["5-6"] = [
             { title:"Гранит в нашем районе", desc:"Фото гранитного бордюра + 3 предложения о карьерах.", photoHint:"Фото+текст", max:10 },
             { title:"Печенье в форме животного", desc:"Без пластика, угостить соседа.", photoHint:"Фото", max:10 },
             { title:"Следы на снегу", desc:"2 разных следа с масштабом.", photoHint:"2 фото", max:5 },
             { title:"Кто под снегом?", desc:"Как зимуют полёвка и крот.", photoHint:"Текст 2-3 предложения", max:5 }
         ];
-        db["декабрь"]["7-8"].tasks = [
+        db["декабрь"]["7-8"] = [
             { title:"Конкурс кормушек для 1-4 классов", desc:"Форма, оценка, грамоты.", photoHint:"Скрин формы + фото 5 работ", max:10 },
             { title:"Доклад о нерпе (видео 3 мин)", desc:"Экология Невы.", photoHint:"Видео ссылка", max:10 },
             { title:"Сбор пакетов 50 шт.", desc:"Фото пакетов.", photoHint:"Фото", max:5 },
             { title:"Сказка про эко-лису", desc:"Аудиосказка 10-15 предложений.", photoHint:"Аудио", max:5 }
         ];
-        // ЯНВАРЬ (дополнительные к блокаде)
-        db["январь"]["1-4"].tasks = [
+        // Январь
+        db["январь"]["1-4"] = [
             { title:"Блокадный зоосад", desc:"Нарисовать животное, выжившее в блокадном зоопарке.", photoHint:"Фото рисунка", max:5 },
             { title:"Энергосбережение в классе", desc:"Фольга за батареей, фото до/после.", photoHint:"Фото", max:5 },
             { title:"Блокадная ласточка", desc:"Поделка из вторсырья.", photoHint:"Фото", max:5 },
             { title:"Доп. эко-активность", desc:"Сдать батарейки или макулатуру.", photoHint:"Фото", max:5 }
         ];
-        db["январь"]["5-6"].tasks = [
+        db["январь"]["5-6"] = [
             { title:"Энергосбережение", desc:"Замер температуры, фольга.", photoHint:"Фото", max:5 },
             { title:"Блокадная открытка", desc:"Из старых журналов.", photoHint:"Фото", max:5 },
             { title:"Раздельный сбор в классе", desc:"Установи коробки.", photoHint:"Фото", max:5 },
             { title:"Викторина блокада-экология", desc:"5 вопросов.", photoHint:"Текст", max:5 }
         ];
-        db["январь"]["7-8"].tasks = [
+        db["январь"]["7-8"] = [
             { title:"Энергоаудит школы", desc:"Таблица температур 3 кабинетов.", photoHint:"Таблица", max:5 },
             { title:"Память воде", desc:"Исследование: как экономили воду в блокаду.", photoHint:"Текст+фото", max:5 },
             { title:"Разработка листовки", desc:"Энергосбережение.", photoHint:"Фото листовки", max:5 },
             { title:"Сбор батареек (30 шт.)", desc:"Фото.", photoHint:"Фото", max:5 }
         ];
-        // ФЕВРАЛЬ
-        db["февраль"]["1-4"].tasks = [
+        // Февраль
+        db["февраль"]["1-4"] = [
             { title:"Рыбы Волковки", desc:"2 вида рыб (плотва, окунь), рисунки.", photoHint:"2 рисунка", max:10 },
             { title:"Сбор батареек 15 шт", desc:"Фото кучи.", photoHint:"Фото", max:10 },
             { title:"Пластик vs стекло", desc:"Видеообъяснение.", photoHint:"Видео", max:5 },
             { title:"Чистая Волковка", desc:"Рисунок реки без мусора.", photoHint:"Фото", max:5 }
         ];
-        db["февраль"]["5-6"].tasks = [
+        db["февраль"]["5-6"] = [
             { title:"Загадки о природе района", desc:"5 загадок про белку, грача и др.", photoHint:"Текст", max:10 },
             { title:"Сортировка в классе", desc:"2 коробки, учёт неделю.", photoHint:"Фото коробок", max:10 },
             { title:"Фильтр для воды", desc:"Опыт с фильтром.", photoHint:"Фото до/после", max:5 },
             { title:"Крышечки 1 кг", desc:"Фото весов.", photoHint:"Фото", max:5 }
         ];
-        db["февраль"]["7-8"].tasks = [
+        db["февраль"]["7-8"] = [
             { title:"Урок о болотах", desc:"Мшинское болото, отзывы 3 учеников.", photoHint:"Фото+отзыв", max:10 },
             { title:"Субботник у Волковки", desc:"2 мешка мусора.", photoHint:"Фото до/после", max:10 },
             { title:"Инфографика микропластик", desc:"Картинка с фактами.", photoHint:"Файл", max:5 },
             { title:"Помощь младшим с фильтром", desc:"Общее фото.", photoHint:"Фото", max:5 }
         ];
-        // МАРТ
-        db["март"]["1-4"].tasks = [
+        // Март
+        db["март"]["1-4"] = [
             { title:"Весенние насекомые", desc:"3 вида (муравей, бабочка, божья коровка).", photoHint:"3 фото/рисунка", max:10 },
             { title:"Зарядка «Капель»", desc:"4 движения под песню о воде, видео 20 сек.", photoHint:"Видео", max:10 },
             { title:"Посев семян в стаканчик", desc:"Фото ростков через 5 дней.", photoHint:"Фото", max:5 },
             { title:"Батарейки 10 шт", desc:"Фото.", photoHint:"Фото", max:5 }
         ];
-        db["март"]["5-6"].tasks = [
+        db["март"]["5-6"] = [
             { title:"Жалобная книга природы", desc:"От лягушки: «Не мусорите!»", photoHint:"Текст 5-7 предложений", max:10 },
             { title:"Экоквест для одноклассников", desc:"5 заданий о воде.", photoHint:"Список+фото", max:10 },
             { title:"Фото первоцветов", desc:"Мать-и-мачеха у школы.", photoHint:"Фото", max:5 },
             { title:"Макулатура 3 кг", desc:"Фото весов.", photoHint:"Фото", max:5 }
         ];
-        db["март"]["7-8"].tasks = [
+        db["март"]["7-8"] = [
             { title:"Вопросы для игры «Экознание»", desc:"10 вопросов о природе района.", photoHint:"Список", max:10 },
             { title:"Отель для насекомых", desc:"Из природных материалов.", photoHint:"Фото", max:10 },
             { title:"Видео «Как экономим воду»", desc:"Репортаж.", photoHint:"Видео", max:5 },
             { title:"Помощь младшим с зарядкой", desc:"Общее фото.", photoHint:"Фото", max:5 }
         ];
-        // АПРЕЛЬ
-        db["апрель"]["1-4"].tasks = [
+        // Апрель
+        db["апрель"]["1-4"] = [
             { title:"Кто проснулся?", desc:"Рисунки ежа, медведя, барсука.", photoHint:"3 рисунка", max:10 },
             { title:"Субботник «Чистый двор»", desc:"1 мешок мусора.", photoHint:"Фото", max:10 },
             { title:"Рисунок на асфальте мелом", desc:"Эко-весна.", photoHint:"Фото", max:5 },
             { title:"Крышечки 0,5 кг", desc:"Фото весов.", photoHint:"Фото", max:5 }
         ];
-        db["апрель"]["5-6"].tasks = [
+        db["апрель"]["5-6"] = [
             { title:"Анализ весенней лужи", desc:"Цвет, мутность, запах.", photoHint:"Фото стакана", max:10 },
             { title:"Зелёный салат из проростков", desc:"Вырастить, салат без пластика.", photoHint:"Фото блюда", max:10 },
             { title:"Час без света", desc:"Фото выключенного света.", photoHint:"Фото", max:5 },
             { title:"Батарейки 15 шт", desc:"Фото.", photoHint:"Фото", max:5 }
         ];
-        db["апрель"]["7-8"].tasks = [
+        db["апрель"]["7-8"] = [
             { title:"Дом для шмелей", desc:"Смастерить домик на участке.", photoHint:"Фото", max:10 },
             { title:"Экотропа в парке", desc:"Маршрут для 2 команд, отзывы.", photoHint:"Маршрут+фото", max:10 },
             { title:"Видеоинтервью «Что я делаю для природы»", desc:"5 одноклассников.", photoHint:"Видео", max:5 },
@@ -418,68 +246,65 @@
         return db;
     }
 
+    // ---------- РАБОТА С LOCALSTORAGE ----------
     let tasksDB = {};
-    let isOrgMode = false;
-    let currentMonthAccess = {}; // { месяц: true/false }
+    let monthAccess = {};
+    let reportsDB = {}; // ключ: "месяц_группа_команда", значение: { taskLinks: [], scores: [], orgScores: [], comment: "" }
 
-    function loadFromStorage() {
-        const stored = localStorage.getItem("EcoTasksDB");
-        if(stored) tasksDB = JSON.parse(stored);
-        else tasksDB = buildDefaultDB();
+    function loadData() {
+        const storedTasks = localStorage.getItem("EcoTasksDB");
+        tasksDB = storedTasks ? JSON.parse(storedTasks) : buildDefaultDB();
         const storedAccess = localStorage.getItem("MonthAccess");
-        if(storedAccess) currentMonthAccess = JSON.parse(storedAccess);
-        else currentMonthAccess = { октябрь: false, ноябрь: false, декабрь: false, январь: false, февраль: false, март: false, апрель: false };
+        monthAccess = storedAccess ? JSON.parse(storedAccess) : { октябрь:false, ноябрь:false, декабрь:false, январь:false, февраль:false, март:false, апрель:false };
+        const storedReports = localStorage.getItem("ReportsDB");
+        reportsDB = storedReports ? JSON.parse(storedReports) : {};
     }
-    function saveTasksToStorage() { localStorage.setItem("EcoTasksDB", JSON.stringify(tasksDB)); }
-    function saveAccessToStorage() { localStorage.setItem("MonthAccess", JSON.stringify(currentMonthAccess)); }
+    function saveTasks() { localStorage.setItem("EcoTasksDB", JSON.stringify(tasksDB)); }
+    function saveAccess() { localStorage.setItem("MonthAccess", JSON.stringify(monthAccess)); }
+    function saveReports() { localStorage.setItem("ReportsDB", JSON.stringify(reportsDB)); }
 
-    // Рендер паспорта (с проверкой доступа)
+    function getMonthKey(month, group, team) { return month + "_" + group + "_" + team.trim(); }
+
+    // ---------- РЕНДЕР ПАСПОРТА ----------
     function renderPassport() {
         const month = document.getElementById("monthSelect").value;
         const group = document.getElementById("groupSelect").value;
-        const team = document.getElementById("teamName").value || "Команда";
-        
-        // Проверка доступа: если организатор не дал доступ и не введен код
-        const isUnlocked = currentMonthAccess[month] === true;
-        if(!isUnlocked && !isOrgMode) {
-            document.getElementById("passportContainer").innerHTML = `
+        const team = document.getElementById("teamName").value.trim() || "Команда";
+        const isUnlocked = monthAccess[month] === true;
+        const container = document.getElementById("passportContainer");
+
+        if (!isUnlocked) {
+            container.innerHTML = `
                 <div class="access-denied">
                     🔒 Задания на месяц ${month} закрыты.<br>
-                    Попросите у организатора код доступа или дождитесь, пока он откроет месяц.<br>
-                    <input type="text" id="accessCodeInput" placeholder="Введите код доступа" style="margin-top:15px;">
-                    <button id="submitCodeBtn">Подтвердить</button>
+                    Попросите организатора открыть месяц или введите код доступа.<br>
+                    <input type="text" id="accessCodeInput" placeholder="Введите код доступа" style="margin-top:15px; width:200px; padding:10px; border-radius:30px; border:1px solid #ccc;">
+                    <button id="submitCodeBtn" style="margin-top:10px;">Подтвердить</button>
                 </div>
             `;
-            const btn = document.getElementById("submitCodeBtn");
-            if(btn) btn.onclick = () => {
+            document.getElementById("submitCodeBtn")?.addEventListener("click", function() {
                 const code = document.getElementById("accessCodeInput").value;
-                if(code === "эко2027") {
-                    currentMonthAccess[month] = true;
-                    saveAccessToStorage();
-                    renderPassport();
-                } else alert("Неверный код доступа");
-            };
+                if (code === "эко2027") { monthAccess[month] = true; saveAccess(); renderPassport(); }
+                else alert("Неверный код доступа");
+            });
             return;
         }
-        
-        const data = tasksDB[month]?.[group];
-        if(!data) return;
+
+        const data = tasksDB[month] && tasksDB[month][group];
+        if (!data) { container.innerHTML = '<div style="padding:20px;">Задания не найдены.</div>'; return; }
         const hero = heroes[group];
-        const tasks = data.tasks;
+        const tasks = data;
+        const reportKey = getMonthKey(month, group, team);
+        const existing = reportsDB[reportKey] || { taskLinks: [], scores: [], orgScores: [], comment: "" };
+
         let html = `
-            <div class="hero-area">
-                <div class="hero-text">
-                    <h3>${hero.emoji} ${hero.name}</h3>
-                    <p>${hero.desc}</p>
-                </div>
-                <div class="hero-avatar">${hero.emoji}</div>
-            </div>
+            <div class="hero-area"><div class="hero-text"><h3>${hero.emoji} ${hero.name}</h3><p>${hero.desc}</p></div><div class="hero-avatar">${hero.emoji}</div></div>
             <div class="month-title"><span>📒 Паспорт: ${month}</span><span>🏫 ${team}</span></div>
             <div class="tasks-grid">
         `;
-        for(let i=0; i<tasks.length; i++) {
-            const t = tasks[i];
-            const typeLabel = i<2 ? `Обязательное (макс ${t.max})` : `Дополнительное (макс ${t.max})`;
+        tasks.forEach((t, idx) => {
+            const typeLabel = idx < 2 ? `Обязательное (макс ${t.max})` : `Дополнительное (макс ${t.max})`;
+            const linkVal = (existing.taskLinks && existing.taskLinks[idx]) ? existing.taskLinks[idx] : '';
             html += `
                 <div class="task-card">
                     <div class="task-type">${typeLabel}</div>
@@ -488,132 +313,346 @@
                     <div class="task-photo-hint">📸 ${t.photoHint}</div>
                     <div class="score-input">
                         <label>🏆 Самооценка:</label>
-                        <input type="number" min="0" max="${t.max}" value="0" class="self-score" data-max="${t.max}">
-                        <span class="org-score">👩‍🏫 Балл организатора: ___</span>
+                        <input type="number" min="0" max="${t.max}" value="${(existing.scores && existing.scores[idx] !== undefined) ? existing.scores[idx] : 0}" class="self-score" data-max="${t.max}">
+                        <span class="org-score">👩‍🏫 Балл организатора: <span id="orgScore_${idx}">${(existing.orgScores && existing.orgScores[idx] !== undefined) ? existing.orgScores[idx] : '—'}</span></span>
+                    </div>
+                    <div class="task-link-input">
+                        <label style="font-size:0.85rem;">🔗 Ссылка на отчёт по этому заданию (фото/видео/документ):</label>
+                        <input type="url" placeholder="https://..." value="${linkVal}" class="task-link" data-idx="${idx}">
                     </div>
                 </div>
             `;
-        }
-        html += `</div><div class="photo-report-section"><h4>📸 ФОТООТЧЁТ В ГРУППУ ВК</h4>
-        <input type="text" id="photoLink" class="photo-url" placeholder="Вставьте ссылку на пост ВКонтакте ... ">
-        </div><div class="footer-passport"><div>⭐ Подпись наставника: _________________</div>
-        <div class="total-score" id="totalScoreDisplay">Итого: 0 / ${tasks.reduce((s,t)=>s+t.max,0)}</div>
-        <button id="calcTotalBtn">🔄 Подсчитать баллы</button>
-        <button id="fakeSendBtn">📤 Сформировать отчёт (демо)</button></div>`;
-        document.getElementById("passportContainer").innerHTML = html;
-        document.getElementById("calcTotalBtn")?.addEventListener("click", ()=>{
-            let total=0;
-            document.querySelectorAll(".self-score").forEach(inp=>{ total += Math.min(parseInt(inp.value)||0, parseInt(inp.dataset.max)); });
-            const maxTotal = Array.from(document.querySelectorAll(".self-score")).reduce((a,b)=>a+parseInt(b.dataset.max),0);
-            document.getElementById("totalScoreDisplay").innerHTML = `Итого: ${total} / ${maxTotal}`;
         });
-        document.getElementById("fakeSendBtn")?.addEventListener("click",()=>{
-            const link = document.getElementById("photoLink")?.value;
-            alert(`✅ Отчёт готов! Команда "${team}" за ${month}.\nСсылка: ${link||"не указана"}`);
+        html += `</div>`;
+
+        html += `
+            <div class="photo-report-section">
+                <h4>📤 Отправить отчёт</h4>
+                <label>💬 Комментарий к отчёту:</label>
+                <textarea id="reportComment" rows="2" placeholder="Кратко опишите, что сделали">${existing.comment || ''}</textarea>
+                <button id="submitReportBtn" style="margin-top:10px;">📤 Сохранить отчёт</button>
+                <span id="reportStatus" style="margin-left:15px; font-weight:600;"></span>
+            </div>
+            <div class="footer-passport">
+                <div>⭐ Подпись наставника: _________________</div>
+                <div class="total-score" id="totalScoreDisplay">Итого: 0 / ${tasks.reduce((s,t)=>s+t.max,0)}</div>
+                <button id="calcTotalBtn">🔄 Подсчитать баллы</button>
+            </div>
+        `;
+        container.innerHTML = html;
+
+        // Подсчёт баллов
+        document.getElementById("calcTotalBtn")?.addEventListener("click", function() {
+            let total = 0;
+            document.querySelectorAll(".self-score").forEach(inp => {
+                let val = parseInt(inp.value) || 0;
+                let max = parseInt(inp.dataset.max) || 0;
+                if (val > max) val = max;
+                total += val;
+            });
+            const maxTotal = Array.from(document.querySelectorAll(".self-score")).reduce((acc, inp) => acc + parseInt(inp.dataset.max), 0);
+            document.getElementById("totalScoreDisplay").textContent = `Итого: ${total} / ${maxTotal}`;
         });
-        document.querySelectorAll(".self-score").forEach(inp => inp.addEventListener("change", ()=>document.getElementById("calcTotalBtn")?.click()));
-        if(document.getElementById("calcTotalBtn")) document.getElementById("calcTotalBtn").click();
+        document.querySelectorAll(".self-score").forEach(inp => {
+            inp.addEventListener("change", function() { document.getElementById("calcTotalBtn")?.click(); });
+        });
+
+        // Сохранение отчёта
+        document.getElementById("submitReportBtn")?.addEventListener("click", function() {
+            const comment = document.getElementById("reportComment").value;
+            const links = [];
+            document.querySelectorAll(".task-link").forEach(inp => { links.push(inp.value); });
+            const scores = [];
+            document.querySelectorAll(".self-score").forEach(inp => { scores.push(parseInt(inp.value) || 0); });
+            const reportKey = getMonthKey(month, group, team);
+            reportsDB[reportKey] = {
+                taskLinks: links,
+                scores: scores,
+                orgScores: (reportsDB[reportKey] && reportsDB[reportKey].orgScores) ? reportsDB[reportKey].orgScores : [],
+                comment: comment,
+                team: team,
+                month: month,
+                group: group
+            };
+            saveReports();
+            document.getElementById("reportStatus").textContent = "✅ Отчёт сохранён!";
+            setTimeout(() => { document.getElementById("reportStatus").textContent = ""; }, 3000);
+        });
     }
 
-    // Редактор заданий для организатора
-    function renderEditor() {
+    // ---------- ОРГАНИЗАТОР ----------
+    let orgActiveTab = "access";
+
+    function renderOrgTabs() {
+        document.querySelectorAll(".org-tab-content").forEach(el => el.style.display = "none");
+        document.getElementById("orgTab" + orgActiveTab.charAt(0).toUpperCase() + orgActiveTab.slice(1)).style.display = "block";
+        document.querySelectorAll(".org-tab-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === orgActiveTab));
+        if (orgActiveTab === "access") renderAccessControl();
+        else if (orgActiveTab === "edit") renderTaskEditor();
+        else if (orgActiveTab === "reports") renderReportsViewer();
+    }
+
+    function renderAccessControl() {
+        const container = document.getElementById("accessControl");
+        let html = "<table style='width:100%;border-collapse:collapse;'><tr><th>Месяц</th><th>Статус</th><th>Действие</th></tr>";
+        const months = ["октябрь","ноябрь","декабрь","январь","февраль","март","апрель"];
+        months.forEach(m => {
+            const status = monthAccess[m] ? "✅ Открыт" : "🔒 Закрыт";
+            const action = monthAccess[m] ? `<button class="btn-small" onclick="toggleMonthAccess('${m}',false)">Закрыть</button>` : `<button class="btn-small" onclick="toggleMonthAccess('${m}',true)">Открыть</button>`;
+            html += `<tr><td>${m}</td><td>${status}</td><td>${action}</td></tr>`;
+        });
+        html += "</table>";
+        container.innerHTML = html;
+    }
+    window.toggleMonthAccess = function(month, open) {
+        monthAccess[month] = open;
+        saveAccess();
+        renderAccessControl();
+        renderPassport();
+    };
+
+    function renderTaskEditor() {
         const month = document.getElementById("monthSelect").value;
         const group = document.getElementById("groupSelect").value;
-        const data = tasksDB[month]?.[group];
-        if(!data) return;
-        let html = `<h4>Редактирование заданий: ${month}, группа ${group}</h4>`;
-        data.tasks.forEach((task, idx) => {
-            html += `<div class="task-edit">
-                <input type="text" placeholder="Название" value="${escapeHtml(task.title)}" data-idx="${idx}" data-field="title">
-                <textarea placeholder="Описание" data-idx="${idx}" data-field="desc">${escapeHtml(task.desc)}</textarea>
-                <input type="text" placeholder="Фото-подсказка" value="${escapeHtml(task.photoHint)}" data-idx="${idx}" data-field="photoHint">
-                <input type="number" placeholder="Max балл" value="${task.max}" style="width:80px;" data-idx="${idx}" data-field="max">
-            </div>`;
+        const tasks = tasksDB[month] && tasksDB[month][group];
+        if (!tasks) { document.getElementById("tasksEditor").innerHTML = "<p>Нет заданий.</p>"; return; }
+        let html = `<h5>Редактирование: ${month}, группа ${group}</h5>`;
+        tasks.forEach((t, idx) => {
+            html += `
+                <div class="task-edit-item">
+                    <input type="text" placeholder="Название" value="${escapeHtml(t.title)}" data-idx="${idx}" data-field="title">
+                    <textarea placeholder="Описание" data-idx="${idx}" data-field="desc">${escapeHtml(t.desc)}</textarea>
+                    <input type="text" placeholder="Фото-подсказка" value="${escapeHtml(t.photoHint)}" data-idx="${idx}" data-field="photoHint">
+                    <input type="number" placeholder="Max балл" value="${t.max}" style="width:80px;" data-idx="${idx}" data-field="max">
+                </div>
+            `;
         });
         document.getElementById("tasksEditor").innerHTML = html;
-        // привязываем события сохранения
-        window.taskInputs = [];
     }
-    function escapeHtml(str) { return str.replace(/[&<>]/g, function(m){if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
 
-    // Загрузка и сохранение
-    loadFromStorage();
-    // Заполнить select месяцев
-    const monthsKeys = ["октябрь","ноябрь","декабрь","январь","февраль","март","апрель"];
+    function escapeHtml(str) { return str.replace(/[&<>"]/g, function(m){ if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; if(m==='"') return '&quot;'; return m; }); }
+
+    // Функция скачивания XLSX
+    function downloadReportsXLSX() {
+        const keys = Object.keys(reportsDB);
+        if (keys.length === 0) { alert("Нет отчётов для скачивания."); return; }
+
+        // Определим максимальное количество заданий
+        let maxTasks = 0;
+        keys.forEach(key => {
+            const rep = reportsDB[key];
+            const links = rep.taskLinks || [];
+            if (links.length > maxTasks) maxTasks = links.length;
+        });
+        if (maxTasks === 0) maxTasks = 4; // по умолчанию
+
+        // Заголовки
+        let headers = ['Месяц', 'Группа', 'Команда'];
+        for (let i=1; i<=maxTasks; i++) {
+            headers.push(`Задание${i}_ссылка`);
+            headers.push(`Задание${i}_самооценка`);
+            headers.push(`Задание${i}_балл_орг`);
+        }
+        headers.push('Комментарий', 'Итого_самооценка', 'Итого_балл_орг');
+
+        // Сбор данных
+        const rows = [];
+        keys.forEach(key => {
+            const rep = reportsDB[key];
+            const month = rep.month || key.split('_')[0];
+            const group = rep.group || key.split('_')[1];
+            const team = rep.team || key.split('_')[2] || "—";
+            const links = rep.taskLinks || [];
+            const scores = rep.scores || [];
+            const orgScores = rep.orgScores || [];
+            const comment = rep.comment || '';
+
+            while (links.length < maxTasks) links.push('');
+            while (scores.length < maxTasks) scores.push('');
+            while (orgScores.length < maxTasks) orgScores.push('');
+
+            const row = [month, group, team];
+            for (let i=0; i<maxTasks; i++) {
+                row.push(links[i] || '');
+                row.push(scores[i] !== undefined ? scores[i] : '');
+                row.push(orgScores[i] !== undefined ? orgScores[i] : '');
+            }
+            const totalSelf = scores.reduce((a,b) => a + (parseInt(b)||0), 0);
+            const totalOrg = orgScores.reduce((a,b) => a + (parseInt(b)||0), 0);
+            row.push(comment);
+            row.push(totalSelf);
+            row.push(totalOrg);
+            rows.push(row);
+        });
+
+        // Создаём книгу XLSX
+        const wb = XLSX.utils.book_new();
+        const wsData = [headers, ...rows];
+        const ws = XLSX.utils.aoa_to_sheet(wsData);
+        // Автоширина колонок (для красоты)
+        const colWidths = [];
+        for (let i=0; i<headers.length; i++) {
+            let maxLen = headers[i].length;
+            for (let r=0; r<rows.length; r++) {
+                const cell = rows[r][i];
+                if (cell && cell.toString().length > maxLen) maxLen = cell.toString().length;
+            }
+            colWidths.push({ wch: Math.min(maxLen + 4, 40) });
+        }
+        ws['!cols'] = colWidths;
+
+        XLSX.utils.book_append_sheet(wb, ws, "Отчёты");
+        const wbname = `ECO_reports_${new Date().toISOString().slice(0,10)}.xlsx`;
+        XLSX.writeFile(wb, wbname);
+    }
+
+    function renderReportsViewer() {
+        const container = document.getElementById("reportsViewer");
+        const keys = Object.keys(reportsDB);
+        let html = `<div class="download-btn"><button class="btn-small" onclick="downloadReportsXLSX()">📥 Скачать XLSX</button></div>`;
+        if (keys.length === 0) {
+            html += "<p>Нет отчётов.</p>";
+            container.innerHTML = html;
+            return;
+        }
+
+        html += `<table class="report-table"><tr><th>Месяц</th><th>Группа</th><th>Команда</th>`;
+        const firstKey = keys[0];
+        const firstReport = reportsDB[firstKey];
+        const numTasks = firstReport.taskLinks ? firstReport.taskLinks.length : 0;
+        for (let i=0; i<numTasks; i++) {
+            html += `<th>Задание ${i+1} (ссылка)</th>`;
+        }
+        html += `<th>Комментарий</th><th>Самооценка</th><th>Баллы орг.</th><th>Действие</th></tr>`;
+
+        keys.forEach(key => {
+            const rep = reportsDB[key];
+            const month = rep.month || key.split('_')[0];
+            const group = rep.group || key.split('_')[1];
+            const team = rep.team || key.split('_')[2] || "—";
+            const links = rep.taskLinks || [];
+            const scores = rep.scores || [];
+            const orgScores = rep.orgScores || [];
+            const totalSelf = scores.reduce((a,b)=>a+b,0);
+            const totalMax = (tasksDB[month] && tasksDB[month][group]) ? tasksDB[month][group].reduce((s,t)=>s+t.max,0) : 0;
+            const totalOrg = orgScores.reduce((a,b)=>a+b,0);
+
+            html += `<tr><td>${month}</td><td>${group}</td><td>${escapeHtml(team)}</td>`;
+            for (let i=0; i<numTasks; i++) {
+                const link = links[i] || '';
+                html += `<td class="task-link-cell">${link ? `<a href="${link}" target="_blank">🔗</a>` : '—'}</td>`;
+            }
+            html += `<td>${escapeHtml(rep.comment || '')}</td>`;
+            html += `<td>${totalSelf}/${totalMax}</td>`;
+            html += `<td id="orgTotal_${key}">${totalOrg}/${totalMax}</td>`;
+            html += `<td><button class="btn-small" onclick="showScoreEditor('${key}')">✏️ Оценить</button></td>`;
+            html += `</tr>`;
+        });
+        html += "</table>";
+        container.innerHTML = html;
+    }
+
+    window.showScoreEditor = function(key) {
+        const rep = reportsDB[key];
+        const month = rep.month || key.split('_')[0];
+        const group = rep.group || key.split('_')[1];
+        const tasks = tasksDB[month] && tasksDB[month][group];
+        if (!tasks) return alert("Задания не найдены.");
+        const orgScores = rep.orgScores || [];
+        let html = `<h5>Выставление баллов для "${rep.team}" (${month})</h5>`;
+        tasks.forEach((t, idx) => {
+            const current = orgScores[idx] !== undefined ? orgScores[idx] : 0;
+            html += `<div style="display:flex;gap:10px;align-items:center;margin:5px 0;">
+                <span style="min-width:150px;">${t.title}</span>
+                <input type="number" min="0" max="${t.max}" value="${current}" style="width:70px;" data-idx="${idx}" data-max="${t.max}">
+                <span> / ${t.max}</span>
+            </div>`;
+        });
+        html += `<button id="saveOrgScoresBtn" data-key="${key}">Сохранить баллы</button>`;
+        const container = document.getElementById("reportsViewer");
+        container.innerHTML = html;
+        document.getElementById("saveOrgScoresBtn").addEventListener("click", function() {
+            const key = this.dataset.key;
+            const inputs = container.querySelectorAll('input[type="number"]');
+            const newScores = [];
+            inputs.forEach(inp => {
+                let val = parseInt(inp.value) || 0;
+                let max = parseInt(inp.dataset.max) || 0;
+                if (val > max) val = max;
+                newScores.push(val);
+            });
+            reportsDB[key].orgScores = newScores;
+            saveReports();
+            alert("Баллы сохранены!");
+            renderReportsViewer();
+        });
+    };
+
+    // ---------- ИНИЦИАЛИЗАЦИЯ ----------
+    loadData();
     const monthSelect = document.getElementById("monthSelect");
-    monthsKeys.forEach(m => { let opt = document.createElement("option"); opt.value=m; opt.textContent=m.charAt(0).toUpperCase()+m.slice(1); monthSelect.appendChild(opt); });
-    
-    function refresh() { renderPassport(); if(isOrgMode && document.getElementById("orgEditContent").style.display==='block') renderEditor(); }
+    const monthsList = ["октябрь","ноябрь","декабрь","январь","февраль","март","апрель"];
+    monthsList.forEach(m => { const opt = document.createElement("option"); opt.value=m; opt.textContent=m.charAt(0).toUpperCase()+m.slice(1); monthSelect.appendChild(opt); });
+
+    function refresh() {
+        renderPassport();
+        if (document.getElementById("orgEditContent").style.display === "block") renderOrgTabs();
+    }
+
     document.getElementById("monthSelect").addEventListener("change", refresh);
     document.getElementById("groupSelect").addEventListener("change", refresh);
     document.getElementById("teamName").addEventListener("input", refresh);
-    
+
     // Организатор
     const orgPanel = document.getElementById("organizerPanel");
-    const orgBtn = document.getElementById("orgModeBtn");
-    const closeOrg = document.getElementById("closeOrgPanelBtn");
-    const unlockBtn = document.getElementById("unlockOrgBtn");
-    const orgEditDiv = document.getElementById("orgEditContent");
-    const saveTasksBtn = document.getElementById("saveTasksChanges");
-    const forceAccessCheckbox = document.getElementById("forceAccessCheckbox");
-    const resetAccessBtn = document.getElementById("resetAccessBtn");
-    
-    orgBtn.onclick = () => { orgPanel.style.display = "block"; };
-    closeOrg.onclick = () => { orgPanel.style.display = "none"; isOrgMode=false; orgEditDiv.style.display="none"; refresh(); };
-    unlockBtn.onclick = () => {
-        const pwd = document.getElementById("orgPassword").value;
-        if(pwd === "admin2027") {
-            isOrgMode = true;
-            orgEditDiv.style.display = "block";
-            renderEditor();
-            // загружаем состояние доступа
-            const month = document.getElementById("monthSelect").value;
-            forceAccessCheckbox.checked = currentMonthAccess[month] === true;
-            alert("Режим организатора активен. Теперь можно менять задания и управлять доступом.");
+    document.getElementById("orgModeBtn").onclick = function() { orgPanel.style.display = "block"; };
+    document.getElementById("closeOrgPanelBtn").onclick = function() { orgPanel.style.display = "none"; document.getElementById("orgEditContent").style.display = "none"; refresh(); };
+    document.getElementById("unlockOrgBtn").onclick = function() {
+        if (document.getElementById("orgPassword").value === "admin2027") {
+            document.getElementById("orgEditContent").style.display = "block";
+            orgActiveTab = "access";
+            renderOrgTabs();
+            alert("Режим организатора активен.");
         } else alert("Неверный пароль");
     };
-    saveTasksBtn.onclick = () => {
+
+    document.querySelectorAll(".org-tab-btn").forEach(btn => {
+        btn.addEventListener("click", function() { orgActiveTab = this.dataset.tab; renderOrgTabs(); });
+    });
+
+    document.getElementById("saveTasksChanges").onclick = function() {
         const month = document.getElementById("monthSelect").value;
         const group = document.getElementById("groupSelect").value;
-        const tasksData = tasksDB[month][group].tasks;
-        const inputs = document.querySelectorAll("#tasksEditor .task-edit input, #tasksEditor .task-edit textarea");
-        // группировка по индексу
-        let updates = {};
-        inputs.forEach(inp => {
-            let idx = inp.dataset.idx;
-            let field = inp.dataset.field;
-            if(!updates[idx]) updates[idx] = {};
-            updates[idx][field] = inp.value;
+        const taskItems = document.querySelectorAll("#tasksEditor .task-edit-item");
+        const tasks = tasksDB[month] && tasksDB[month][group];
+        if (!tasks) return alert("Нет заданий");
+        taskItems.forEach((item, idx) => {
+            const inputs = item.querySelectorAll('input, textarea');
+            inputs.forEach(inp => {
+                const field = inp.dataset.field;
+                if (field && tasks[idx]) {
+                    if (field === 'max') tasks[idx][field] = parseInt(inp.value) || tasks[idx][field];
+                    else tasks[idx][field] = inp.value;
+                }
+            });
         });
-        for(let idx in updates) {
-            if(tasksData[idx]) {
-                if(updates[idx].title) tasksData[idx].title = updates[idx].title;
-                if(updates[idx].desc) tasksData[idx].desc = updates[idx].desc;
-                if(updates[idx].photoHint) tasksData[idx].photoHint = updates[idx].photoHint;
-                if(updates[idx].max) tasksData[idx].max = parseInt(updates[idx].max) || tasksData[idx].max;
-            }
+        saveTasks();
+        alert("Сохранено!");
+        renderTaskEditor();
+        refresh();
+    };
+
+    document.getElementById("resetAllAccessBtn").onclick = function() {
+        if (confirm("Закрыть все месяцы?")) {
+            monthsList.forEach(m => { monthAccess[m] = false; });
+            saveAccess();
+            renderAccessControl();
+            refresh();
         }
-        saveTasksToStorage();
-        alert("Задания сохранены!");
-        renderEditor();
-        refresh();
     };
-    forceAccessCheckbox.onchange = () => {
-        const month = document.getElementById("monthSelect").value;
-        currentMonthAccess[month] = forceAccessCheckbox.checked;
-        saveAccessToStorage();
-        refresh();
-    };
-    resetAccessBtn.onclick = () => {
-        const month = document.getElementById("monthSelect").value;
-        currentMonthAccess[month] = false;
-        saveAccessToStorage();
-        forceAccessCheckbox.checked = false;
-        refresh();
-        alert(`Доступ к месяцу ${month} закрыт для участников.`);
-    };
-    
+
     refresh();
+})();
 </script>
 </body>
 </html>
